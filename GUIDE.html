@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ride Booking Backend — NestJS Microservices Guide</title>
+<style>
+  /* ── Fonts ── */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f8f9fc;
+    color: #1a1d23;
+    line-height: 1.75;
+  }
+
+  /* ── Page wrapper ── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 56px 64px;
+    box-shadow: 0 0 0 1px #e2e4ea, 0 4px 24px rgba(0,0,0,.06);
+  }
+
+  /* ── Cover ── */
+  .cover {
+    text-align: center;
+    padding: 48px 0 56px;
+    border-bottom: 2px solid #e2e4ea;
+    margin-bottom: 48px;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #1a56db;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f1117;
+    margin-bottom: 12px;
+  }
+  .cover h1 span { color: #1a56db; }
+  .cover p {
+    color: #64748b;
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto 24px;
+  }
+  .cover .meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    font-size: .82rem;
+    color: #94a3b8;
+  }
+  .cover .meta span::before { margin-right: 5px; }
+
+  /* ── Table of Contents ── */
+  .toc {
+    background: #f8f9fc;
+    border: 1px solid #e2e4ea;
+    border-radius: 10px;
+    padding: 28px 32px;
+    margin-bottom: 52px;
+  }
+  .toc h2 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; color: #0f1117; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 5px 0; font-size: .9rem; color: #475569; }
+  .toc li a { color: #1a56db; text-decoration: none; }
+  .toc li a:hover { text-decoration: underline; }
+
+  /* ── Sections ── */
+  section { margin-bottom: 52px; }
+  section + section { border-top: 1px solid #f1f3f7; padding-top: 48px; }
+
+  h2 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f1117;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    background: #1a56db;
+    color: #fff;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1d23;
+    margin: 28px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #e8f0fe;
+  }
+  h4 {
+    font-size: .95rem;
+    font-weight: 600;
+    color: #334155;
+    margin: 18px 0 6px;
+  }
+  p { margin-bottom: 14px; color: #334155; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: #0f1117;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 20px 22px;
+    overflow-x: auto;
+    margin: 16px 0 20px;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: .82rem;
+    line-height: 1.65;
+    border: 1px solid #1e2533;
+  }
+  code {
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: .82em;
+    background: #eef2ff;
+    color: #3730a3;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
+
+  /* Syntax highlight hints */
+  .kw  { color: #93c5fd; }  /* keywords */
+  .dec { color: #f9a8d4; }  /* decorators */
+  .str { color: #86efac; }  /* strings */
+  .cmt { color: #64748b; font-style: italic; }  /* comments */
+  .cls { color: #fde68a; }  /* class names */
+  .fn  { color: #7dd3fc; }  /* function names */
+  .num-lit { color: #fb923c; }  /* number literals */
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 20px;
+    font-size: .88rem;
+  }
+  thead tr { background: #1a56db; color: #fff; }
+  thead th { padding: 10px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f8f9fc; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid #e2e4ea; color: #334155; }
+  tbody td code { background: #eef2ff; }
+
+  /* ── Info / Note boxes ── */
+  .box {
+    border-left: 4px solid;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0 20px;
+    font-size: .9rem;
+  }
+  .box.info  { border-color: #3b82f6; background: #eff6ff; color: #1e3a8a; }
+  .box.warn  { border-color: #f59e0b; background: #fffbeb; color: #78350f; }
+  .box.tip   { border-color: #10b981; background: #ecfdf5; color: #064e3b; }
+  .box strong { display: block; margin-bottom: 4px; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ── Flow diagram ── */
+  .flow {
+    font-family: 'Fira Code', monospace;
+    font-size: .82rem;
+    background: #0f1117;
+    color: #94a3b8;
+    border-radius: 10px;
+    padding: 20px 22px;
+    line-height: 1.9;
+    margin: 16px 0 20px;
+    border: 1px solid #1e2533;
+    white-space: pre;
+  }
+  .flow .hl { color: #7dd3fc; }
+  .flow .arrow { color: #f9a8d4; }
+  .flow .box-el { color: #86efac; }
+
+  /* ── Lists ── */
+  ul, ol { padding-left: 22px; margin-bottom: 14px; }
+  li { margin: 5px 0; color: #334155; }
+  li code { font-size: .8em; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e4ea;
+    text-align: center;
+    font-size: .8rem;
+    color: #94a3b8;
+  }
+
+  /* ── Print styles ── */
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .page { max-width: 100%; padding: 0; box-shadow: none; }
+    section + section { page-break-before: auto; }
+    h2 { page-break-after: avoid; }
+    pre, .flow { page-break-inside: avoid; font-size: .75rem; }
+    table { page-break-inside: avoid; font-size: .78rem; }
+    .toc { page-break-after: always; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════ COVER ═══════════ -->
+  <div class="cover">
+    <div class="badge">NestJS Microservices</div>
+    <h1>Ride Booking Backend<br><span>Complete Implementation Guide</span></h1>
+    <p>A production-style Uber-like backend built with NestJS, Kafka, Redis, and PostgreSQL. Every concept explained from first principles.</p>
+    <div class="meta">
+      <span>6 Microservices</span>
+      <span>Apache Kafka</span>
+      <span>Redis + PostgreSQL</span>
+      <span>JWT Authentication</span>
+    </div>
+  </div>
+
+  <!-- ═══════════ TOC ═══════════ -->
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#s1">Project Architecture — The Big Picture</a></li>
+      <li><a href="#s2">NestJS Core Concepts</a></li>
+      <li><a href="#s3">Kafka Communication Patterns</a></li>
+      <li><a href="#s4">Authentication Flow (JWT + Passport)</a></li>
+      <li><a href="#s5">Ride Lifecycle — End-to-End Flow</a></li>
+      <li><a href="#s6">Data Storage Strategy</a></li>
+      <li><a href="#s7">TypeORM Entities</a></li>
+      <li><a href="#s8">Guards — The Security Layer</a></li>
+      <li><a href="#s9">Custom Decorators</a></li>
+      <li><a href="#s10">DTOs and Validation</a></li>
+      <li><a href="#s11">Monorepo Structure</a></li>
+      <li><a href="#s12">How to Run</a></li>
+      <li><a href="#s13">NestJS Patterns Quick Reference</a></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════ SECTION 1 ═══════════ -->
+  <section id="s1">
+    <h2><span class="num">1</span>Project Architecture — The Big Picture</h2>
+
+    <p>This is a <strong>NestJS monorepo</strong> containing 6 independent microservices. Each service is its own Node.js process with its own database connection. They communicate exclusively through <strong>Apache Kafka</strong> — never by direct HTTP calls to each other.</p>
+
+    <div class="box info">
+      <strong>Core Design Principle</strong>
+      Only the API Gateway is reachable from the internet. Every other service is a pure Kafka consumer/producer — it has zero HTTP endpoints and is invisible to external traffic.
+    </div>
+
+    <div class="flow"><span class="hl">Client (mobile / browser)</span>
+        │
+        │  HTTP  (REST JSON)
+        ▼
+<span class="box-el">┌─────────────────────────────┐</span>
+<span class="box-el">│        API GATEWAY          │</span>  Port 3000 · Validates JWT locally
+<span class="box-el">│    apps/api-gateway         │</span>  Forwards via Kafka (send / emit)
+<span class="box-el">└────────────┬────────────────┘</span>
+             │
+    <span class="arrow">─────── Apache Kafka ──────────────────────────────────</span>
+    │               │               │              │          │
+    ▼               ▼               ▼              ▼          ▼
+<span class="box-el">┌──────────┐ ┌──────────┐ ┌──────────────┐ ┌─────────┐ ┌─────────────┐</span>
+<span class="box-el">│auth-svc  │ │ride-svc  │ │ driver-svc   │ │matching │ │notification │</span>
+<span class="box-el">│          │ │          │ │              │ │  -svc   │ │    -svc     │</span>
+<span class="box-el">│PostgreSQL│ │PostgreSQL│ │PostgreSQL    │ │  Redis  │ │  FCM/APNS   │</span>
+<span class="box-el">└──────────┘ └──────────┘ │  + Redis     │ │  only   │ └─────────────┘</span>
+                           <span class="box-el">└──────────────┘ └─────────┘</span></div>
+
+    <h3>Service Responsibilities</h3>
+    <table>
+      <thead><tr><th>Service</th><th>Responsibility</th><th>Storage</th></tr></thead>
+      <tbody>
+        <tr><td><code>api-gateway</code></td><td>HTTP entry point, JWT validation, routes requests via Kafka</td><td>None</td></tr>
+        <tr><td><code>auth-service</code></td><td>Register, login, issue and verify JWTs</td><td>PostgreSQL (users)</td></tr>
+        <tr><td><code>ride-service</code></td><td>Create rides, track lifecycle, calculate fares</td><td>PostgreSQL (rides)</td></tr>
+        <tr><td><code>driver-service</code></td><td>Driver profile, location updates, accept/reject rides</td><td>PostgreSQL + Redis</td></tr>
+        <tr><td><code>matching-service</code></td><td>Find closest available driver for each ride request</td><td>Redis (reads only)</td></tr>
+        <tr><td><code>notification-service</code></td><td>Send push notifications (FCM/APNS) on ride events</td><td>None</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════ SECTION 2 ═══════════ -->
+  <section id="s2">
+    <h2><span class="num">2</span>NestJS Core Concepts</h2>
+
+    <h3>2.1 Modules — The Building Blocks</h3>
+    <p>Every NestJS application is a <strong>tree of modules</strong>. A module is a class decorated with <code>@Module()</code> that groups related controllers, services, and providers together.</p>
+
+<pre><code><span class="dec">@Module</span>({
+  imports:     [],  <span class="cmt">// other modules this module depends on</span>
+  controllers: [],  <span class="cmt">// HTTP or Kafka message handlers</span>
+  providers:   [],  <span class="cmt">// services, guards, strategies (injectable)</span>
+  exports:     [],  <span class="cmt">// providers shared with importing modules</span>
+})
+<span class="kw">export class</span> <span class="cls">SomeModule</span> {}</code></pre>
+
+    <div class="box tip">
+      <strong>Key Rule — Exporting &amp; Importing Services</strong>
+      If Service A (in Module A) needs Service B (from Module B), then: Module B must <strong>export</strong> Service B, and Module A must <strong>import</strong> Module B. Forgetting either step causes a "provider not found" error at startup.
+    </div>
+
+    <h3>2.2 Dependency Injection</h3>
+    <p>NestJS uses <strong>constructor injection</strong>. You declare what you need in the constructor parameters; NestJS's IoC container creates the instances and injects them automatically.</p>
+
+<pre><code><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="cls">AuthService</span> {
+  <span class="kw">constructor</span>(
+    <span class="kw">private readonly</span> usersService: <span class="cls">UsersService</span>,  <span class="cmt">// injected automatically</span>
+    <span class="kw">private readonly</span> jwtService: <span class="cls">JwtService</span>,     <span class="cmt">// injected automatically</span>
+  ) {}
+}</code></pre>
+
+    <p>For providers that don't have a TypeScript class (like Redis), use a <strong>custom provider</strong> with <code>useFactory</code>:</p>
+
+<pre><code><span class="cmt">// In a module's providers array:</span>
+{
+  provide: <span class="str">'REDIS_CLIENT'</span>,      <span class="cmt">// injection token (any string)</span>
+  useFactory: () => <span class="kw">new</span> <span class="cls">Redis</span>({ host: <span class="str">'localhost'</span>, port: <span class="num-lit">6379</span> }),
+}
+
+<span class="cmt">// Inject it in a service:</span>
+<span class="kw">constructor</span>(<span class="dec">@Inject</span>(<span class="str">'REDIS_CLIENT'</span>) <span class="kw">private readonly</span> redis: <span class="cls">Redis</span>) {}</code></pre>
+
+    <h3>2.3 Decorators — Metadata in Action</h3>
+    <p>Decorators are TypeScript functions that attach metadata to classes, methods, and parameters. NestJS reads this metadata at startup to build the dependency graph and at runtime to route requests.</p>
+
+    <table>
+      <thead><tr><th>Decorator</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>@Module()</code></td><td>Declares a module with its imports, providers, controllers</td></tr>
+        <tr><td><code>@Injectable()</code></td><td>Marks a class as injectable (can be a provider)</td></tr>
+        <tr><td><code>@Controller()</code></td><td>Marks a class as a controller; sets optional route prefix</td></tr>
+        <tr><td><code>@Get() @Post() @Patch()</code></td><td>Maps HTTP method + path to a method</td></tr>
+        <tr><td><code>@MessagePattern()</code></td><td>Maps a Kafka topic to a handler (request/reply)</td></tr>
+        <tr><td><code>@EventPattern()</code></td><td>Maps a Kafka topic to a handler (fire-and-forget)</td></tr>
+        <tr><td><code>@Payload()</code></td><td>Extracts the Kafka message body (like <code>@Body()</code> for HTTP)</td></tr>
+        <tr><td><code>@Body()</code></td><td>Extracts the HTTP request body (runs ValidationPipe on it)</td></tr>
+        <tr><td><code>@Param('id')</code></td><td>Extracts a URL route parameter (e.g. <code>/rides/:id</code>)</td></tr>
+        <tr><td><code>@UseGuards()</code></td><td>Attaches guards to a controller class or individual method</td></tr>
+        <tr><td><code>@InjectRepository()</code></td><td>Injects a TypeORM repository for a specific entity</td></tr>
+        <tr><td><code>@Inject('TOKEN')</code></td><td>Injects a provider using a string token</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.4 Execution Context</h3>
+    <p>NestJS supports HTTP and Kafka contexts in the same framework. <code>ExecutionContext</code> is an abstraction that lets guards and interceptors work across both:</p>
+<pre><code><span class="cmt">// In a guard or decorator:</span>
+<span class="kw">const</span> request = ctx.<span class="fn">switchToHttp</span>().<span class="fn">getRequest</span>();   <span class="cmt">// HTTP mode</span>
+<span class="kw">const</span> data    = ctx.<span class="fn">switchToRpc</span>().<span class="fn">getData</span>();      <span class="cmt">// Kafka mode</span></code></pre>
+  </section>
+
+  <!-- ═══════════ SECTION 3 ═══════════ -->
+  <section id="s3">
+    <h2><span class="num">3</span>Kafka Communication Patterns</h2>
+
+    <h3>3.1 Request / Reply — <code>send()</code></h3>
+    <p>Used when the caller needs data back. The API Gateway sends a message and waits for the microservice to return a response.</p>
+
+<pre><code><span class="cmt">// API Gateway side — sends and waits for reply</span>
+<span class="fn">firstValueFrom</span>(
+  <span class="kw">this</span>.authClient.<span class="fn">send</span>&lt;<span class="cls">AuthResponseDto</span>&gt;(<span class="str">'auth.login'</span>, loginDto)
+)
+
+<span class="cmt">// Auth Service side — handles and returns a value</span>
+<span class="dec">@MessagePattern</span>(<span class="str">'auth.login'</span>)
+<span class="kw">async</span> <span class="fn">login</span>(<span class="dec">@Payload</span>() dto: <span class="cls">LoginDto</span>) {
+  <span class="kw">return</span> <span class="kw">this</span>.authService.<span class="fn">login</span>(dto);  <span class="cmt">// ← goes back to caller via reply topic</span>
+}</code></pre>
+
+    <div class="box warn">
+      <strong>Critical Step — Reply Topic Subscription</strong>
+      Before calling <code>send()</code>, you MUST call <code>subscribeToResponseOf('topic-name')</code> in <code>onModuleInit()</code>. This creates the reply topic. Omitting it causes the Observable to hang forever and the request times out.
+    </div>
+
+    <h3>3.2 Fire-and-Forget — <code>emit()</code></h3>
+    <p>Used for events where the sender doesn't need confirmation. The sender moves on immediately without waiting.</p>
+
+<pre><code><span class="cmt">// Ride Service — emits, doesn't wait</span>
+<span class="kw">this</span>.kafkaClient.<span class="fn">emit</span>(<span class="cls">KAFKA_TOPICS</span>.RIDE_REQUESTED, event);
+
+<span class="cmt">// Matching Service — reacts to the event</span>
+<span class="dec">@EventPattern</span>(<span class="cls">KAFKA_TOPICS</span>.RIDE_REQUESTED)
+<span class="kw">async</span> <span class="fn">onRideRequested</span>(<span class="dec">@Payload</span>() event: <span class="cls">RideRequestedEvent</span>) {
+  <span class="kw">await</span> <span class="kw">this</span>.matchingService.<span class="fn">handleRideRequested</span>(event);
+  <span class="cmt">// return value is ignored — no reply sent</span>
+}</code></pre>
+
+    <h3>3.3 Consumer Groups — How Kafka Scales</h3>
+    <p>Each service has a unique <strong>consumer group ID</strong>. Kafka ensures each message is delivered to <strong>exactly one instance</strong> within a group. This is how horizontal scaling works automatically:</p>
+    <ul>
+      <li>Run 3 instances of <code>ride-service</code>, all with group <code>ride-service-consumer-group</code></li>
+      <li>Kafka distributes topic partitions across all 3 instances</li>
+      <li>Each message is processed once — no duplicates, natural load balancing</li>
+      <li>Different services use different group IDs → each service gets all messages</li>
+    </ul>
+
+    <h3>3.4 Kafka Topic Naming Convention</h3>
+    <p>All topic names are centralized in <code>libs/common/src/constants/kafka-topics.ts</code> using the pattern <code>domain.action</code>:</p>
+<pre><code><span class="kw">export const</span> KAFKA_TOPICS = {
+  RIDE_REQUESTED:  <span class="str">'ride.requested'</span>,
+  RIDE_ACCEPTED:   <span class="str">'ride.accepted'</span>,
+  DRIVER_MATCHED:  <span class="str">'driver.matched'</span>,
+  NOTIFICATION_SEND: <span class="str">'notification.send'</span>,
+  <span class="cmt">// ... etc</span>
+} <span class="kw">as const</span>;</code></pre>
+  </section>
+
+  <!-- ═══════════ SECTION 4 ═══════════ -->
+  <section id="s4">
+    <h2><span class="num">4</span>Authentication Flow (JWT + Passport)</h2>
+
+    <h3>4.1 Login Flow</h3>
+    <div class="flow"><span class="hl">POST /api/v1/auth/login  { email, password }</span>
+        <span class="arrow">↓</span>
+<span class="box-el">API Gateway</span> — auth.controller.ts
+  ValidationPipe validates LoginDto (email format, non-empty password)
+        <span class="arrow">↓</span>  Kafka <code>send('auth.login', dto)</code>
+<span class="box-el">Auth Service</span> — auth.service.ts
+  1. usersService.findByEmail(email)
+     → SELECT id,email,password,role FROM users WHERE email=$1
+  2. bcrypt.compare(providedPassword, storedHash)
+  3. If invalid → throw UnauthorizedException("Invalid email or password")
+     Note: same error whether email doesn't exist OR password is wrong
+     (prevents email enumeration attacks)
+  4. jwtService.sign({ sub: userId, email, role })
+        <span class="arrow">↓</span>  Kafka reply
+<span class="box-el">API Gateway</span> returns:
+  { "accessToken": "eyJhbGci...", "user": { id, email, role, ... } }</div>
+
+    <h3>4.2 Protected Request Flow</h3>
+    <div class="flow"><span class="hl">GET /api/v1/rides/history</span>
+<span class="hl">Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLTEi...}</span>
+        <span class="arrow">↓</span>
+<span class="box-el">JwtAuthGuard.canActivate()</span>
+  └→ PassportAuthGuard('jwt') activates GatewayJwtStrategy
+        <span class="arrow">↓</span>
+<span class="box-el">GatewayJwtStrategy</span> (in api-gateway/src/app.module.ts)
+  1. ExtractJwt.fromAuthHeaderAsBearerToken() pulls the token
+  2. Verifies HMAC signature using JWT_SECRET
+  3. Checks expiry (exp field in payload)
+  4. validate(payload) returns { id, email, role }
+  5. Attaches to request.user
+        <span class="arrow">↓</span>
+<span class="box-el">Controller method executes:</span>
+  async getRideHistory(<span class="arrow">@CurrentUser() user</span>: AuthenticatedUser)
+  → user = { id: "uuid", email: "...", role: "rider" }
+        <span class="arrow">↓</span>
+  Kafka send('ride.history', { riderId: user.id })</div>
+
+    <h3>4.3 Why JWT is Validated Locally in the Gateway</h3>
+    <p>The API Gateway and Auth Service share the same <code>JWT_SECRET</code>. The gateway verifies the JWT signature itself without calling the auth-service. This is the standard approach:</p>
+    <table>
+      <thead><tr><th></th><th>Approach</th><th>Latency per Request</th></tr></thead>
+      <tbody>
+        <tr><td>❌</td><td>Forward token to auth-service for every request</td><td>+50–200ms Kafka round-trip</td></tr>
+        <tr><td>✅</td><td>Verify locally with shared secret (this project)</td><td>~0ms (CPU only)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.4 Passport Strategy Explained</h3>
+<pre><code><span class="dec">@Injectable</span>()
+<span class="kw">class</span> <span class="cls">GatewayJwtStrategy</span> <span class="kw">extends</span> <span class="fn">PassportStrategy</span>(<span class="cls">Strategy</span>, <span class="str">'jwt'</span>) {
+  <span class="kw">constructor</span>() {
+    <span class="kw">super</span>({
+      jwtFromRequest: <span class="cls">ExtractJwt</span>.<span class="fn">fromAuthHeaderAsBearerToken</span>(),
+      ignoreExpiration: <span class="kw">false</span>,
+      secretOrKey: process.env.<span class="cls">JWT_SECRET</span>,
+    });
+  }
+
+  <span class="fn">validate</span>(payload: <span class="cls">JwtPayload</span>) {
+    <span class="cmt">// This return value becomes request.user</span>
+    <span class="cmt">// No DB call here — the JWT IS the proof of identity</span>
+    <span class="kw">return</span> { id: payload.sub, email: payload.email, role: payload.role };
+  }
+}</code></pre>
+  </section>
+
+  <!-- ═══════════ SECTION 5 ═══════════ -->
+  <section id="s5">
+    <h2><span class="num">5</span>Ride Lifecycle — End-to-End Flow</h2>
+
+    <div class="flow"><span class="hl">① Rider requests a ride</span>
+   POST /api/v1/rides/request  (JwtAuthGuard + RolesGuard: RIDER only)
+   Body: { pickup: {lat,lon}, dropoff: {lat,lon}, vehicleType, paymentMethod }
+       <span class="arrow">→ Kafka send('ride.create')</span>
+       <span class="arrow">→ Ride Service</span>: INSERT INTO rides (status=REQUESTED, estimated_fare=...)
+       <span class="arrow">→ Ride Service emits 'ride.requested'</span>
+
+<span class="hl">② Matching Service finds a driver</span>
+   <span class="arrow">← consumes 'ride.requested'</span>
+   Queries Redis: KEYS driver:location:*  (all active drivers)
+   Filters: only status='available' + within MAX_MATCHING_RADIUS_KM
+   Sorts: by Haversine distance, closest first
+   <span class="arrow">→ emits 'driver.matched'</span> to closest driver
+
+<span class="hl">③ Driver receives ride offer</span>
+   <span class="arrow">← Driver Service consumes 'driver.matched'</span>
+   Driver app shows: pickup location, fare, distance
+   Driver taps "Accept":
+   POST /api/v1/drivers/rides/:rideId/respond  { response: 'accepted' }
+       <span class="arrow">→ Kafka send('driver.respond-ride')</span>
+       <span class="arrow">→ Driver Service</span>: UPDATE drivers SET status='on_trip'
+                         Redis SET driver:status:{id} 'on_trip'
+       <span class="arrow">→ emits 'ride.accepted'</span> (with ETA minutes)
+
+<span class="hl">④ Ride Service reacts to acceptance</span>
+   <span class="arrow">← consumes 'ride.accepted'</span>
+   UPDATE rides SET status='ACCEPTED', driver_id=..., accepted_at=...
+   <span class="arrow">→ emits 'notification.send'</span> → Notification Service → "Driver found! ETA 5 min"
+
+<span class="hl">⑤ Driver picks up rider</span>
+   POST /api/v1/drivers/rides/:rideId/start
+       <span class="arrow">→ Driver Service emits 'ride.started'</span>
+       <span class="arrow">→ Ride Service</span>: UPDATE rides SET status='IN_PROGRESS', started_at=...
+       <span class="arrow">→ Notification</span>: "Your trip has started!"
+
+<span class="hl">⑥ Trip completes</span>
+   POST /api/v1/drivers/rides/:rideId/complete  { distanceKm, durationMinutes }
+       <span class="arrow">→ Driver Service emits 'ride.completed'</span>
+       <span class="arrow">→ Driver Service</span>: status back to AVAILABLE, total_trips++
+       <span class="arrow">→ Ride Service</span>: UPDATE rides SET status='COMPLETED', final_fare=..., distance_km=...
+       <span class="arrow">→ Notification</span>: "Trip complete! Total: $12.40"</div>
+
+    <h3>Fare Calculation</h3>
+    <p>A simplified fare calculator lives in <code>ride-service/src/rides/rides.service.ts</code>. It uses the Haversine formula for straight-line distance, then applies a per-vehicle-type rate:</p>
+<pre><code>final_fare = base_fare + distance_km × rate_per_km
+
+Rates:  economy=$1.20/km  comfort=$1.60/km  xl=$2.00/km  premium=$2.80/km
+Base:   $2.50</code></pre>
+    <p>In production, replace Haversine with the Google Maps Distance Matrix API for actual road distance.</p>
+  </section>
+
+  <!-- ═══════════ SECTION 6 ═══════════ -->
+  <section id="s6">
+    <h2><span class="num">6</span>Data Storage Strategy</h2>
+
+    <table>
+      <thead><tr><th>Data</th><th>Where</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>User accounts</td><td>PostgreSQL</td><td>Persistent, needs unique constraint on email, ACID</td></tr>
+        <tr><td>Driver profiles &amp; vehicles</td><td>PostgreSQL</td><td>Persistent, infrequently updated</td></tr>
+        <tr><td>All ride records</td><td>PostgreSQL</td><td>Permanent history, needs complex queries (analytics)</td></tr>
+        <tr><td>Driver real-time GPS location</td><td>Redis (TTL 30s)</td><td>Updated every 5s — 1k drivers = 12k writes/min. Auto-expiry = auto-offline</td></tr>
+        <tr><td>Driver availability status</td><td>Redis (TTL 1h)</td><td>Same reason — Matching Service reads this per ride request</td></tr>
+        <tr><td>JWT tokens</td><td>Client only</td><td>Server is stateless — no session table, no DB lookup per request</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Redis Key Design</h3>
+<pre><code><span class="cmt">// Set by Driver Service on every location update:</span>
+<span class="kw">await</span> redis.<span class="fn">set</span>(
+  <span class="str">`driver:location:<span class="cls">${driverId}</span>`</span>,
+  <span class="cls">JSON</span>.<span class="fn">stringify</span>({ latitude, longitude, heading, speedKmh, timestamp }),
+  <span class="str">'EX'</span>, <span class="num-lit">30</span>,   <span class="cmt">// expires in 30 seconds — driver appears offline if no updates</span>
+);
+
+<span class="cmt">// Set by Driver Service when driver goes online:</span>
+<span class="kw">await</span> redis.<span class="fn">set</span>(<span class="str">`driver:status:<span class="cls">${driverId}</span>`</span>, <span class="str">'available'</span>, <span class="str">'EX'</span>, <span class="num-lit">3600</span>);
+
+<span class="cmt">// Read by Matching Service to find available drivers:</span>
+<span class="kw">const</span> status = <span class="kw">await</span> redis.<span class="fn">get</span>(<span class="str">`driver:status:<span class="cls">${driverId}</span>`</span>);
+<span class="kw">const</span> loc    = <span class="cls">JSON</span>.<span class="fn">parse</span>(<span class="kw">await</span> redis.<span class="fn">get</span>(<span class="str">`driver:location:<span class="cls">${driverId}</span>`</span>));</code></pre>
+
+    <div class="box tip">
+      <strong>Production Upgrade: Redis Geo Commands</strong>
+      Replace the <code>KEYS driver:location:*</code> scan (O(N)) with <code>GEOADD</code> + <code>GEORADIUS</code> (O(log N)). The Matching Service would query only drivers within 10km in a single Redis command instead of scanning all keys.
+    </div>
+  </section>
+
+  <!-- ═══════════ SECTION 7 ═══════════ -->
+  <section id="s7">
+    <h2><span class="num">7</span>TypeORM Entities</h2>
+
+    <p>An <strong>entity</strong> is a TypeScript class decorated with <code>@Entity()</code> that maps directly to a PostgreSQL table. TypeORM generates the SQL DDL from the decorators.</p>
+
+<pre><code><span class="dec">@Entity</span>(<span class="str">'users'</span>)              <span class="cmt">// → CREATE TABLE users (...)</span>
+<span class="kw">export class</span> <span class="cls">User</span> {
+
+  <span class="dec">@PrimaryGeneratedColumn</span>(<span class="str">'uuid'</span>)      <span class="cmt">// UUID primary key (auto-generated)</span>
+  id: <span class="kw">string</span>;
+
+  <span class="dec">@Index</span>()                               <span class="cmt">// CREATE INDEX ON users(email)</span>
+  <span class="dec">@Column</span>({ unique: <span class="kw">true</span> })             <span class="cmt">// UNIQUE NOT NULL</span>
+  email: <span class="kw">string</span>;
+
+  <span class="dec">@Column</span>({ select: <span class="kw">false</span> })           <span class="cmt">// excluded from SELECT * by default</span>
+  password: <span class="kw">string</span>;
+
+  <span class="dec">@Column</span>({ type: <span class="str">'enum'</span>, enum: <span class="cls">UserRole</span>, default: <span class="cls">UserRole</span>.RIDER })
+  role: <span class="cls">UserRole</span>;
+
+  <span class="dec">@CreateDateColumn</span>()                    <span class="cmt">// auto-set on INSERT</span>
+  createdAt: <span class="cls">Date</span>;
+
+  <span class="dec">@UpdateDateColumn</span>()                    <span class="cmt">// auto-updated on every UPDATE</span>
+  updatedAt: <span class="cls">Date</span>;
+}</code></pre>
+
+    <h3>Repository Pattern</h3>
+    <p>TypeORM gives each entity a <code>Repository&lt;T&gt;</code> that provides all CRUD operations. Inject it with <code>@InjectRepository()</code>:</p>
+
+<pre><code><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="cls">UsersService</span> {
+  <span class="kw">constructor</span>(
+    <span class="dec">@InjectRepository</span>(<span class="cls">User</span>)
+    <span class="kw">private readonly</span> userRepo: <span class="cls">Repository</span>&lt;<span class="cls">User</span>&gt;,
+  ) {}
+
+  <span class="cmt">// SELECT * FROM users WHERE email=$1</span>
+  <span class="fn">findByEmail</span>(email: <span class="kw">string</span>) {
+    <span class="kw">return</span> <span class="kw">this</span>.userRepo.<span class="fn">findOne</span>({ where: { email } });
+  }
+
+  <span class="cmt">// INSERT INTO users ... RETURNING *</span>
+  <span class="fn">create</span>(dto: <span class="cls">RegisterDto</span>) {
+    <span class="kw">const</span> user = <span class="kw">this</span>.userRepo.<span class="fn">create</span>(dto);  <span class="cmt">// creates instance (no DB yet)</span>
+    <span class="kw">return</span> <span class="kw">this</span>.userRepo.<span class="fn">save</span>(user);          <span class="cmt">// executes INSERT</span>
+  }
+
+  <span class="cmt">// UPDATE users SET status=$1 WHERE id=$2</span>
+  <span class="fn">update</span>(id: <span class="kw">string</span>, data: <span class="cls">Partial</span>&lt;<span class="cls">User</span>&gt;) {
+    <span class="kw">return</span> <span class="kw">this</span>.userRepo.<span class="fn">update</span>(id, data);
+  }
+}</code></pre>
+
+    <div class="box warn">
+      <strong>DB Synchronize Warning</strong>
+      <code>synchronize: true</code> (set in all services) auto-creates and modifies tables to match entities. This is fine for development but <strong>NEVER use in production</strong>. Use TypeORM migrations instead — they give you version-controlled, reversible schema changes.
+    </div>
+  </section>
+
+  <!-- ═══════════ SECTION 8 ═══════════ -->
+  <section id="s8">
+    <h2><span class="num">8</span>Guards — The Security Layer</h2>
+
+    <p>Guards implement the <code>CanActivate</code> interface and decide whether a request proceeds. They run <strong>after middlewares</strong> but <strong>before</strong> interceptors, pipes, and the controller method.</p>
+
+    <h3>Guard Execution Pipeline</h3>
+    <div class="flow">Incoming Request
+    <span class="arrow">↓</span>
+Middleware (global — e.g., CORS, logger)
+    <span class="arrow">↓</span>
+<span class="box-el">Guards</span>  ← canActivate() returns true/false
+    <span class="arrow">↓</span>
+Interceptors (pre)
+    <span class="arrow">↓</span>
+Pipes (validation/transformation)
+    <span class="arrow">↓</span>
+Controller method
+    <span class="arrow">↓</span>
+Interceptors (post)
+    <span class="arrow">↓</span>
+Response</div>
+
+    <h3>JwtAuthGuard</h3>
+<pre><code><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="cls">JwtAuthGuard</span> <span class="kw">extends</span> <span class="fn">AuthGuard</span>(<span class="str">'jwt'</span>) {
+  <span class="fn">canActivate</span>(context: <span class="cls">ExecutionContext</span>) {
+    <span class="kw">return super</span>.<span class="fn">canActivate</span>(context);
+    <span class="cmt">// ↑ triggers GatewayJwtStrategy internally via Passport</span>
+  }
+
+  <span class="fn">handleRequest</span>(err: <span class="kw">any</span>, user: <span class="kw">any</span>) {
+    <span class="kw">if</span> (err || !user) <span class="kw">throw new</span> <span class="cls">UnauthorizedException</span>();
+    <span class="kw">return</span> user;  <span class="cmt">// attached to request.user</span>
+  }
+}</code></pre>
+
+    <h3>RolesGuard</h3>
+<pre><code><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="cls">RolesGuard</span> <span class="kw">implements</span> <span class="cls">CanActivate</span> {
+  <span class="kw">constructor</span>(<span class="kw">private readonly</span> reflector: <span class="cls">Reflector</span>) {}
+
+  <span class="fn">canActivate</span>(context: <span class="cls">ExecutionContext</span>): <span class="kw">boolean</span> {
+    <span class="cmt">// Read roles set by @Roles() decorator on this route</span>
+    <span class="kw">const</span> required = <span class="kw">this</span>.reflector.<span class="fn">getAllAndOverride</span>&lt;<span class="cls">UserRole</span>[]&gt;(<span class="str">'roles'</span>, [
+      context.<span class="fn">getHandler</span>(),  <span class="cmt">// method-level metadata</span>
+      context.<span class="fn">getClass</span>(),    <span class="cmt">// class-level metadata (fallback)</span>
+    ]);
+
+    <span class="kw">if</span> (!required) <span class="kw">return true</span>;  <span class="cmt">// no @Roles() → any authenticated user</span>
+
+    <span class="kw">const</span> { user } = context.<span class="fn">switchToHttp</span>().<span class="fn">getRequest</span>();
+    <span class="kw">if</span> (!required.<span class="fn">includes</span>(user?.role)) {
+      <span class="kw">throw new</span> <span class="cls">ForbiddenException</span>(<span class="str">`Required: <span class="cls">${required.join(' or ')}</span>`</span>);
+    }
+    <span class="kw">return true</span>;
+  }
+}</code></pre>
+
+    <h3>Using Guards Together</h3>
+<pre><code><span class="cmt">// On the class — ALL methods require a valid JWT</span>
+<span class="dec">@Controller</span>(<span class="str">'drivers'</span>)
+<span class="dec">@UseGuards</span>(<span class="cls">JwtAuthGuard</span>, <span class="cls">RolesGuard</span>)  <span class="cmt">// order matters: JWT first, then roles</span>
+<span class="dec">@Roles</span>(<span class="cls">UserRole</span>.DRIVER)             <span class="cmt">// only drivers can access ANY route here</span>
+<span class="kw">export class</span> <span class="cls">DriversController</span> {
+
+  <span class="dec">@Post</span>(<span class="str">'location'</span>)
+  <span class="fn">updateLocation</span>() {}  <span class="cmt">// inherits DRIVER role restriction</span>
+}</code></pre>
+  </section>
+
+  <!-- ═══════════ SECTION 9 ═══════════ -->
+  <section id="s9">
+    <h2><span class="num">9</span>Custom Decorators</h2>
+
+    <h3>@CurrentUser() — Parameter Decorator</h3>
+    <p>NestJS lets you create custom parameter decorators to extract data from the request in a clean, reusable way.</p>
+
+<pre><code><span class="kw">export const</span> <span class="cls">CurrentUser</span> = <span class="fn">createParamDecorator</span>(
+  (data: <span class="kw">keyof</span> <span class="cls">AuthenticatedUser</span> | <span class="kw">undefined</span>, ctx: <span class="cls">ExecutionContext</span>) => {
+    <span class="kw">const</span> request = ctx.<span class="fn">switchToHttp</span>().<span class="fn">getRequest</span>();
+    <span class="kw">const</span> user = request.user;
+    <span class="cmt">// If field specified: @CurrentUser('id') → just the id string</span>
+    <span class="cmt">// If no field:        @CurrentUser()     → full user object</span>
+    <span class="kw">return</span> data ? user?.[data] : user;
+  },
+);
+
+<span class="cmt">// Usage options:</span>
+<span class="dec">@Get</span>(<span class="str">'profile'</span>)
+<span class="fn">getProfile</span>(<span class="dec">@CurrentUser</span>() user: <span class="cls">AuthenticatedUser</span>) { <span class="kw">return</span> user; }
+
+<span class="dec">@Get</span>(<span class="str">'profile'</span>)
+<span class="fn">getProfile</span>(<span class="dec">@CurrentUser</span>(<span class="str">'id'</span>) userId: <span class="kw">string</span>) { <span class="kw">return</span> userId; }</code></pre>
+
+    <h3>@Roles() — Metadata Decorator</h3>
+<pre><code><span class="cmt">// SetMetadata attaches data to the route's metadata store</span>
+<span class="kw">export const</span> <span class="fn">Roles</span> = (...roles: <span class="cls">UserRole</span>[]) => <span class="fn">SetMetadata</span>(<span class="str">'roles'</span>, roles);
+
+<span class="cmt">// Reflector (in RolesGuard) reads it back:</span>
+<span class="kw">this</span>.reflector.<span class="fn">getAllAndOverride</span>(<span class="str">'roles'</span>, [method, class])</code></pre>
+
+    <p><code>getAllAndOverride</code> checks the method metadata first, then the class metadata. If both have <code>@Roles()</code>, the method-level one wins (override semantics).</p>
+  </section>
+
+  <!-- ═══════════ SECTION 10 ═══════════ -->
+  <section id="s10">
+    <h2><span class="num">10</span>DTOs and Validation</h2>
+
+    <p>DTOs define the shape of incoming data. Combined with <code>ValidationPipe</code>, they provide automatic request validation — invalid requests are rejected with a 400 error <em>before</em> reaching any service or controller logic.</p>
+
+<pre><code><span class="kw">export class</span> <span class="cls">RequestRideDto</span> {
+  <span class="dec">@ValidateNested</span>()               <span class="cmt">// validates the nested CoordinatesDto object</span>
+  <span class="dec">@Type</span>(() => <span class="cls">CoordinatesDto</span>)     <span class="cmt">// tells class-transformer the nested type</span>
+  pickup: <span class="cls">CoordinatesDto</span>;
+
+  <span class="dec">@IsEnum</span>(<span class="cls">VehicleType</span>)             <span class="cmt">// must be 'economy' | 'comfort' | 'xl' | 'premium'</span>
+  vehicleType: <span class="cls">VehicleType</span>;
+
+  <span class="dec">@IsEnum</span>(<span class="cls">PaymentMethod</span>)
+  paymentMethod: <span class="cls">PaymentMethod</span>;
+}
+
+<span class="kw">export class</span> <span class="cls">CoordinatesDto</span> {
+  <span class="dec">@IsNumber</span>() <span class="dec">@Min</span>(<span class="num-lit">-90</span>) <span class="dec">@Max</span>(<span class="num-lit">90</span>)
+  latitude: <span class="kw">number</span>;
+
+  <span class="dec">@IsNumber</span>() <span class="dec">@Min</span>(<span class="num-lit">-180</span>) <span class="dec">@Max</span>(<span class="num-lit">180</span>)
+  longitude: <span class="kw">number</span>;
+
+  <span class="dec">@IsOptional</span>() <span class="dec">@IsString</span>()
+  address?: <span class="kw">string</span>;
+}</code></pre>
+
+    <h3>ValidationPipe Configuration (main.ts)</h3>
+<pre><code>app.<span class="fn">useGlobalPipes</span>(<span class="kw">new</span> <span class="cls">ValidationPipe</span>({
+  whitelist: <span class="kw">true</span>,           <span class="cmt">// strip unknown fields from request body</span>
+  forbidNonWhitelisted: <span class="kw">true</span>, <span class="cmt">// throw 400 if unknown fields are present</span>
+  transform: <span class="kw">true</span>,           <span class="cmt">// convert plain JSON → DTO class instances</span>
+                              <span class="cmt">// (needed for @Type(), nested DTOs, @Min/@Max on numbers)</span>
+}));</code></pre>
+
+    <h3>Common class-validator Decorators</h3>
+    <table>
+      <thead><tr><th>Decorator</th><th>Validates</th></tr></thead>
+      <tbody>
+        <tr><td><code>@IsString()</code></td><td>Value is a string</td></tr>
+        <tr><td><code>@IsEmail()</code></td><td>Valid email format</td></tr>
+        <tr><td><code>@MinLength(n)</code></td><td>String has at least n characters</td></tr>
+        <tr><td><code>@IsNumber()</code></td><td>Value is a number</td></tr>
+        <tr><td><code>@Min(n) @Max(n)</code></td><td>Number is within range</td></tr>
+        <tr><td><code>@IsEnum(EnumClass)</code></td><td>Value is a member of the enum</td></tr>
+        <tr><td><code>@IsOptional()</code></td><td>Field can be undefined/null (skip other validators if absent)</td></tr>
+        <tr><td><code>@ValidateNested()</code></td><td>Validate a nested DTO object (requires <code>@Type()</code>)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════ SECTION 11 ═══════════ -->
+  <section id="s11">
+    <h2><span class="num">11</span>Monorepo Structure</h2>
+
+    <p>NestJS's monorepo mode lets you build and run each service independently while sharing code in <code>libs/</code>. The CLI config (<code>nest-cli.json</code>) defines every app and library.</p>
+
+<pre><code>ride-booking-backend/
+├── nest-cli.json          ← defines all 6 apps + common lib
+├── tsconfig.json          ← base TypeScript config (paths: @app/common → libs/...)
+├── package.json           ← single package.json for all services
+├── .env                   ← all environment variables
+│
+├── apps/
+│   ├── api-gateway/       ← HTTP server (Express under the hood)
+│   │   └── src/
+│   │       ├── main.ts            ← NestFactory.create() (HTTP)
+│   │       ├── app.module.ts      ← root module, JWT strategy
+│   │       ├── guards/            ← JwtAuthGuard, RolesGuard
+│   │       ├── auth/              ← POST /auth/register, /auth/login
+│   │       ├── rides/             ← POST /rides/request, GET /rides/history
+│   │       └── drivers/           ← POST /drivers/online, /drivers/location
+│   │
+│   ├── auth-service/      ← Kafka microservice (no HTTP)
+│   │   └── src/
+│   │       ├── main.ts            ← NestFactory.createMicroservice() (Kafka)
+│   │       ├── auth/              ← business logic: register, login, verify JWT
+│   │       └── users/             ← User entity + repository operations
+│   │
+│   ├── ride-service/      ← Kafka microservice
+│   │   └── src/
+│   │       └── rides/             ← Ride entity, lifecycle management
+│   │
+│   ├── driver-service/    ← Kafka microservice
+│   │   └── src/
+│   │       └── drivers/           ← Driver entity, location (Redis), status
+│   │
+│   ├── matching-service/  ← Kafka microservice
+│   │   └── src/
+│   │       └── matching/          ← proximity search, driver selection algorithm
+│   │
+│   └── notification-service/ ← Kafka microservice
+│       └── src/
+│           └── notification/      ← push notification delivery (FCM/APNS)
+│
+└── libs/
+    └── common/            ← shared library — imported as @app/common
+        └── src/
+            ├── index.ts           ← barrel export (re-exports everything)
+            ├── constants/
+            │   └── kafka-topics.ts  ← all topic names + group IDs + client IDs
+            ├── enums/
+            │   └── index.ts         ← UserRole, RideStatus, DriverStatus, VehicleType
+            ├── dto/
+            │   ├── auth.dto.ts      ← RegisterDto, LoginDto, AuthResponseDto
+            │   ├── ride.dto.ts      ← RequestRideDto, CoordinatesDto, CancelRideDto
+            │   └── driver.dto.ts    ← UpdateLocationDto, RegisterVehicleDto
+            ├── interfaces/
+            │   ├── user.interface.ts  ← JwtPayload, AuthenticatedUser
+            │   └── ride.interface.ts  ← All Kafka event shapes
+            └── decorators/
+                ├── current-user.decorator.ts
+                └── roles.decorator.ts</code></pre>
+
+    <h3>Path Alias — @app/common</h3>
+    <p>In <code>tsconfig.json</code>: <code>"@app/common": ["libs/common/src"]</code>. This means any service can import shared code cleanly:</p>
+<pre><code><span class="kw">import</span> { RegisterDto, KAFKA_TOPICS, UserRole, JwtPayload } <span class="kw">from</span> <span class="str">'@app/common'</span>;</code></pre>
+  </section>
+
+  <!-- ═══════════ SECTION 12 ═══════════ -->
+  <section id="s12">
+    <h2><span class="num">12</span>How to Run</h2>
+
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>Node.js 18+</li>
+      <li>PostgreSQL 14+ (local or Neon cloud)</li>
+      <li>Redis 7+ (local or Upstash cloud)</li>
+      <li>Apache Kafka (local via Docker or Upstash Kafka)</li>
+    </ul>
+
+    <h4>Quick Kafka + Redis with Docker:</h4>
+<pre><code><span class="cmt"># Start Kafka + Zookeeper</span>
+docker run -d --name kafka -p 9092:9092 \
+  -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092 \
+  -e KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181 \
+  confluentinc/cp-kafka
+
+<span class="cmt"># Start Redis</span>
+docker run -d --name redis -p 6379:6379 redis:alpine</code></pre>
+
+    <h3>Start Services</h3>
+<pre><code><span class="cmt"># Install all dependencies</span>
+npm install
+
+<span class="cmt"># Terminal 1 — HTTP gateway (port 3000)</span>
+npm run start:api-gateway
+
+<span class="cmt"># Terminal 2 — handles register/login</span>
+npm run start:auth-service
+
+<span class="cmt"># Terminal 3 — handles ride CRUD</span>
+npm run start:ride-service
+
+<span class="cmt"># Terminal 4 — handles driver actions + location</span>
+npm run start:driver-service
+
+<span class="cmt"># Terminal 5 — matches riders with drivers</span>
+npm run start:matching-service
+
+<span class="cmt"># Terminal 6 — sends push notifications</span>
+npm run start:notification-service
+
+<span class="cmt"># OR start everything at once:</span>
+npm run start:all</code></pre>
+
+    <h3>Test the API</h3>
+<pre><code><span class="cmt"># 1. Register a rider</span>
+curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"John","lastName":"Doe","email":"john@test.com",
+       "password":"password123","role":"rider"}'
+
+<span class="cmt"># 2. Login and get JWT</span>
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"john@test.com","password":"password123"}'
+<span class="cmt"># → { "accessToken": "eyJ..." }</span>
+
+<span class="cmt"># 3. Request a ride (use the token from step 2)</span>
+curl -X POST http://localhost:3000/api/v1/rides/request \
+  -H "Authorization: Bearer eyJ..." \
+  -H "Content-Type: application/json" \
+  -d '{"pickup":{"latitude":40.7128,"longitude":-74.0060},
+       "dropoff":{"latitude":40.7580,"longitude":-73.9855},
+       "vehicleType":"economy","paymentMethod":"cash"}'
+
+<span class="cmt"># 4. Register as a driver (separate account with role: driver)</span>
+curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Jane","lastName":"Smith","email":"jane@test.com",
+       "password":"password123","role":"driver"}'
+
+<span class="cmt"># 5. Driver goes online</span>
+curl -X POST http://localhost:3000/api/v1/drivers/online \
+  -H "Authorization: Bearer &lt;driver_jwt&gt;"
+
+<span class="cmt"># 6. Driver sends location</span>
+curl -X POST http://localhost:3000/api/v1/drivers/location \
+  -H "Authorization: Bearer &lt;driver_jwt&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"location":{"latitude":40.7100,"longitude":-74.0050}}'</code></pre>
+  </section>
+
+  <!-- ═══════════ SECTION 13 ═══════════ -->
+  <section id="s13">
+    <h2><span class="num">13</span>NestJS Patterns Quick Reference</h2>
+
+    <table>
+      <thead><tr><th>Pattern</th><th>Used For</th><th>Key File in Project</th></tr></thead>
+      <tbody>
+        <tr><td><code>@Module()</code></td><td>Encapsulation &amp; dependency graph</td><td>every <code>*.module.ts</code></td></tr>
+        <tr><td><code>@Injectable()</code></td><td>Service layer (business logic)</td><td>every <code>*.service.ts</code></td></tr>
+        <tr><td><code>@Controller()</code></td><td>Request routing (HTTP or Kafka)</td><td>every <code>*.controller.ts</code></td></tr>
+        <tr><td><code>@MessagePattern()</code></td><td>Kafka request/reply handler</td><td>auth, ride controllers</td></tr>
+        <tr><td><code>@EventPattern()</code></td><td>Kafka fire-and-forget listener</td><td>matching, notification</td></tr>
+        <tr><td><code>ClientKafka.send()</code></td><td>Kafka request/reply (needs reply subscription)</td><td>API Gateway controllers</td></tr>
+        <tr><td><code>ClientKafka.emit()</code></td><td>Kafka fire-and-forget publish</td><td>ride, driver services</td></tr>
+        <tr><td><code>PassportStrategy</code></td><td>Pluggable auth (JWT, OAuth, etc.)</td><td><code>app.module.ts</code>, <code>jwt.strategy.ts</code></td></tr>
+        <tr><td><code>AuthGuard</code></td><td>Protect routes with Passport strategy</td><td><code>jwt-auth.guard.ts</code></td></tr>
+        <tr><td><code>CanActivate</code></td><td>Custom guard logic (RBAC)</td><td><code>roles.guard.ts</code></td></tr>
+        <tr><td><code>createParamDecorator</code></td><td>Extract data from request context</td><td><code>current-user.decorator.ts</code></td></tr>
+        <tr><td><code>SetMetadata</code></td><td>Attach metadata read by guards</td><td><code>roles.decorator.ts</code></td></tr>
+        <tr><td><code>ValidationPipe</code></td><td>Auto-validate DTOs, strip unknowns</td><td><code>main.ts</code> (api-gateway)</td></tr>
+        <tr><td><code>Repository&lt;T&gt;</code></td><td>TypeORM CRUD operations per entity</td><td>users.service, rides.service</td></tr>
+        <tr><td><code>useFactory</code> provider</td><td>Create a provider with custom logic (Redis)</td><td><code>drivers.module.ts</code></td></tr>
+        <tr><td><code>firstValueFrom()</code></td><td>Convert Observable → Promise (await Kafka send)</td><td>all API Gateway controllers</td></tr>
+        <tr><td><code>OnModuleInit</code></td><td>Run setup code after module initializes</td><td>API Gateway controllers</td></tr>
+        <tr><td><code>isGlobal: true</code></td><td>Make ConfigModule available app-wide</td><td>every <code>app.module.ts</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Common Mistakes and Fixes</h3>
+    <table>
+      <thead><tr><th>Mistake</th><th>Symptom</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Missing <code>subscribeToResponseOf()</code></td><td>Kafka <code>send()</code> hangs, never resolves</td><td>Call it in <code>onModuleInit()</code> before <code>connect()</code></td></tr>
+        <tr><td>Missing <code>exports</code> in module</td><td>"Nest can't resolve dependencies" at startup</td><td>Export the service from its module</td></tr>
+        <tr><td>Wrong guard order</td><td>RolesGuard can't read <code>request.user</code></td><td>Always put JwtAuthGuard before RolesGuard</td></tr>
+        <tr><td><code>synchronize: true</code> in prod</td><td>Accidental data loss on schema change</td><td>Use TypeORM migrations in production</td></tr>
+        <tr><td>Not calling <code>await app.listen()</code></td><td>Microservice starts but doesn't consume Kafka</td><td>Always await <code>app.listen()</code> in bootstrap</td></tr>
+        <tr><td>Same consumer group for producer client</td><td>Kafka offset conflicts</td><td>Append <code>-producer</code> suffix to producer group ID</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <div class="footer">
+    <p>Ride Booking Backend — NestJS Microservices Implementation Guide</p>
+    <p>Open this file in Chrome/Edge → File → Print → Save as PDF for best results</p>
+  </div>
+
+</div>
+</body>
+</html>
